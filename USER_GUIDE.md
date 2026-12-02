@@ -34,9 +34,10 @@ Click on ``Register``
 
 2. Upload your domain model via build plugin
 - Use one of the [DLC Build Plugins](https://github.com/esentri/domainlifecycles/tree/main/dlc-plugins) 
-to upload your domain model to the DLC Diagram Viewer. There you may also find a usage description for the Maven plugin.
+to upload your domain model to the DLC Diagram Viewer.
 - You can test the upload by checking out the [Demo Project](https://github.com/esentri/ddd-hotel-demo)
 
+With Gradle:
 ```Gradle
 plugins {
 	id 'io.domainlifecycles.dlc-gradle-plugin' version '3.5.0'
@@ -52,17 +53,51 @@ dlcGradlePlugin {
         runStaticAnalysis = true
         // packages considered by the static analysis (default: domainModelPackages)
         staticAnalysisPackages = ["com.esentri"]
-        // max. number of classes cached while analyzing (default: 500)
-        staticAnalysisCacheSize = 500
+        // max. number of classes cached while analyzing (default: 5000)
+        staticAnalysisCacheSize = 5000
         // stream the upload instead of assembling it in memory first (default: false)
         streamUpload = true
+        // overall timeout of the upload request in minutes (default: 5)
+        uploadRequestTimeoutMinutes = 5
     }
 }
+```
+
+With Maven:
+```xml
+<plugin>
+    <groupId>io.domainlifecycles</groupId>
+    <artifactId>dlc-maven-plugin</artifactId>
+    <version>3.5.0</version>
+    <executions>
+        <execution>
+            <id>upload</id>
+            <goals>
+                <goal>uploadDomainModel</goal>
+            </goals>
+            <configuration>
+                <domainModelPackages>
+                    <domainModelPackage>com.esentri</domainModelPackage>
+                </domainModelPackages>
+                <projectName>ddd-reception-demo</projectName>
+                <apiKey>xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</apiKey>
+                <diagramViewerBaseUrl>http://localhost:8090</diagramViewerBaseUrl>
+                <runStaticAnalysis>true</runStaticAnalysis>
+                <staticAnalysisPackages>
+                    <staticAnalysisPackage>com.esentri</staticAnalysisPackage>
+                </staticAnalysisPackages>
+                <staticAnalysisCacheSize>5000</staticAnalysisCacheSize>
+                <streamUpload>true</streamUpload>
+                <uploadRequestTimeoutMinutes>5</uploadRequestTimeoutMinutes>
+            </configuration>
+        </execution>
+    </executions>
+</plugin>
 ```
 - Change the parameters to your needs
 - Don't forget to have a DLC diagram Viewer running, when executing the plugin
 - Insert the API key from the DLC Diagram Viewer into the build plugin parameters
-- Run the upload with ``gradle domainModelUpload``
+- Run the upload with ``./gradlew domainModelUpload`` (Gradle) or ``mvn compile dlc:uploadDomainModel@upload`` (Maven)
 
 Uploading requires access to the project: the first upload of a project name creates the project
 for the user owning the API key. Later uploads to the same project name update it, but only if the user
@@ -82,10 +117,11 @@ Without it, the flow filter is not available and only shows a hint.
   Widen it, if concrete implementations of your repository or outbound service interfaces live in other packages
   (e.g. an infrastructure package), otherwise the flows through these implementations are not found.
 - ``staticAnalysisCacheSize``: the analysis keeps memory usage bounded by caching only this many classes at a time
-  (default ``500``). Lower it for very large projects to save memory (at the cost of re-parsing classes more often),
+  (default ``5000``). Lower it for very large projects to save memory (at the cost of re-parsing classes more often),
   raise it if you have memory to spare.
 
-The analysis is run on the compiled classes, so the upload task compiles your project first.
+The analysis is run on the compiled classes: the Gradle task compiles your project first, with Maven run the
+``compile`` phase before the goal as shown above.
 
 #### Stream upload
 The domain model and the static analysis result are uploaded as JSON, which can reach tens of megabytes for a domain
@@ -98,11 +134,12 @@ of a few hundred types. The upload is therefore always gzip-compressed, the Diag
   the default could otherwise risk an ``OutOfMemoryError`` in your build.
 
 Both variants use the same endpoint of the Diagram Viewer, so no configuration is needed on the viewer side.
-The plugin applies a 10 second connect timeout and an overall 5 minute request timeout, so an unreachable or slow
-Diagram Viewer fails the build instead of hanging it.
+The plugin applies a 10 second connect timeout and an overall request timeout of 5 minutes by default, so an
+unreachable or slow Diagram Viewer fails the build instead of hanging it. For very large domains raise the request
+timeout with ``uploadRequestTimeoutMinutes``.
 
 For the Maven plugin, the same options are available as ``<runStaticAnalysis>``, ``<staticAnalysisPackages>``,
-``<staticAnalysisCacheSize>`` and ``<streamUpload>``, see the [DLC Build Plugins](https://github.com/esentri/domainlifecycles/tree/main/dlc-plugins) documentation.
+``<staticAnalysisCacheSize>``, ``<streamUpload>`` and ``<uploadRequestTimeoutMinutes>``, see the [DLC Build Plugins](https://github.com/esentri/domainlifecycles/tree/main/dlc-plugins) documentation.
 
 3. After a successful upload, refresh the diagram viewer page and you can see the new project on the left side.
 ![Uploaded](./images/uploaded.png)

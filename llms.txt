@@ -77,8 +77,8 @@ regenerates the diagrams of the project, so the diagrams follow the code and the
   http://localhost:8090
 - Development: `docker compose -f docker/dev/docker-compose.yaml up -d` (Kroki on 8000, PostgreSQL on 5432), then
   `./gradlew bootRun`
-- Upload a domain model with the DLC build plugin (`domainModelUpload` with `projectName`, `apiKey`,
-  `diagramViewerBaseUrl`, `domainModelPackages`, `runStaticAnalysis`), see USER_GUIDE.md
+- Upload a domain model with the DLC build plugin (Gradle task `domainModelUpload`, Maven goal `uploadDomainModel`,
+  with `projectName`, `apiKey`, `diagramViewerBaseUrl`, `domainModelPackages`, `runStaticAnalysis`), see USER_GUIDE.md
 - Configuration via environment variables (ports, Kroki URL, database, Okta, rendering threads, cache budget), see
   README.md
 
