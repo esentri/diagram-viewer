@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+- Fixed the arrow heads of rendered diagrams: the SVG backend of nomnoml fills all of them with the fill of the arrow
+  head drawn last, so that, depending on the order of the relationships, the empty triangles of inheritance
+  relationships were drawn filled. Each arrow head now gets its own fill right after the conversion by Kroki. Diagrams
+  rendered before keep their image until they are rendered again
+
 ## [0.3] - Unreleased
 - Upgraded to Spring Boot 4.0, Vaadin 25, Jackson 3, Java 21 and DLC 3.5.0. The domain mirror and the static analysis
   result are read and written with the Jackson 3 serializers of DLC, which read the stored data and the uploads of the

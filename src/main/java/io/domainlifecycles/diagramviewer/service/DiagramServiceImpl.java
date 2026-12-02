@@ -42,6 +42,7 @@ import io.domainlifecycles.diagramviewer.rest.kroki.KrokiClient;
 import io.domainlifecycles.diagramviewer.util.DiagramFileUtils;
 import io.domainlifecycles.diagramviewer.util.DiagrammerUtils;
 import io.domainlifecycles.diagramviewer.util.FileIOUtils;
+import io.domainlifecycles.diagramviewer.util.NomnomlSvgArrowHeads;
 import io.domainlifecycles.mirror.api.DomainMirror;
 import io.domainlifecycles.staticanalysis.DomainCalls;
 import jakarta.annotation.PreDestroy;
@@ -287,7 +288,8 @@ public class DiagramServiceImpl implements DiagramService {
         if (classCount > largeDiagramClasses) {
             LOGGER.warn("Diagram '{}' contains {} classes, converting it may take long.", diagram.getName(), classCount);
         }
-        return new RenderedImage(krokiClient.convert(nomnoml), classCount);
+        // nomnoml's SVG backend fills all arrow heads alike, see NomnomlSvgArrowHeads
+        return new RenderedImage(NomnomlSvgArrowHeads.fill(krokiClient.convert(nomnoml), nomnoml), classCount);
     }
 
     private void saveImage(Diagram diagram, byte[] diagramFileContents) {
