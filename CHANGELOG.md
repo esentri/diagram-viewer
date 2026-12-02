@@ -5,13 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-02
 - Fixed the arrow heads of rendered diagrams: the SVG backend of nomnoml fills all of them with the fill of the arrow
   head drawn last, so that, depending on the order of the relationships, the empty triangles of inheritance
   relationships were drawn filled. Each arrow head now gets its own fill right after the conversion by Kroki. Diagrams
   rendered before keep their image until they are rendered again
+- Using DLC diagrammer 3.5.1, fixed inheritance 
+  bugs in diagrams
 
-## [0.3] - Unreleased
+## [0.3] - 2026-10-07
 - Upgraded to Spring Boot 4.0, Vaadin 25, Jackson 3, Java 21 and DLC 3.5.0. The domain mirror and the static analysis
   result are read and written with the Jackson 3 serializers of DLC, which read the stored data and the uploads of the
   build plugin exactly like the Jackson 2 ones; the Okta starter 3.1.0 supports Spring Boot 4. Container and build
